@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAA Cucina Topolini - Drill Down</title>
+    <style>
+        :root {
+            /* Palette Azzurro/Grigio */
+            --primary-color: #3498db;       /* Azzurro */
+            --primary-dark: #2980b9;        /* Azzurro scuro */
+            --bg-color: #ecf0f1;            /* Grigio chiarissimo per lo sfondo pagina */
+            --text-color: #2c3e50;          /* Grigio scuro per i testi */
+            --card-bg: #ffffff;             /* Bianco per le card */
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 { 
+            color: var(--text-color); 
+            font-size: 1.1rem; 
+            margin-bottom: 10px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* STRISCIA DELLA FRASE */
+        .sentence-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 90px; /* Ridotta altezza */
+            width: 98%;
+            max-width: 900px;
+            background-color: white;
+            border: 2px solid #bdc3c7; /* Grigio bordo */
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            padding: 8px 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .strip-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 4px;
+            min-width: 65px; /* Più compatto */
+            animation: popIn 0.3s ease-out;
+        }
+        
+        .strip-item img { width: 45px; height: 45px; object-fit: contain; }
+        .strip-item span { font-size: 10px; font-weight: bold; text-transform: uppercase; margin-top: 2px; text-align: center; color: #555;}
+
+        /* GRIGLIA PRINCIPALE */
+        .grid-container {
+            display: grid;
+            /* Le celle ora sono più piccole (min 120px invece di 160px) */
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px; /* Spazio ridotto tra le celle */
+            width: 98%;
+            max-width: 900px;
+            padding-bottom: 40px;
+        }
+
+        /* CARD (CELLE) - Stile Azzurro/Grigio Clean */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #e0e0e0; /* Bordo sottile grigio */
+            border-radius: var(--border-radius);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Allinea in alto */
+            height: 145px; /* Altezza fissa ridotta */
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+
+        .card:active { transform: scale(0.96); }
+
+        .card img {
+            width: 85px; /* Immagine più piccola */
+            height: 85px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+
+        .card .label {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px; /* Font leggermente ridotto */
+            text-align: center;
+            color: #444;
+            line-height: 1.1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 35px; /* Spazio fisso per il testo */
+        }
+
+        /* Logic CAA (Solo bordo inferiore colorato, sfondo pulito) */
+        .type-subject { border-bottom: 4px solid #F1C40F; } /* Giallo */
+        .type-verb { border-bottom: 4px solid #2ECC71; }    /* Verde */
+        .type-object { border-bottom: 4px solid #E67E22; }  /* Arancione */
+        .type-desc { border-bottom: 4px solid #3498DB; }    /* Blu */
+        .type-nav { border-bottom: 4px solid #E74C3C; background-color: #fff5f5; }     /* Rosso */
+
+        /* Pulsanti Azione */
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+        
+        button.btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            transition: opacity 0.2s;
+        }
+        button.btn:hover { opacity: 0.9; }
+
+        .btn-speak { background-color: var(--primary-color); color: white; }
+        .btn-reset { background-color: #95a5a6; color: white; } /* Grigio per il reset */
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sentence-strip" id="sentenceStrip">
+        <div class="strip-item">
+            <img src="https://static.arasaac.org/pictograms/2617/2617_500.png" alt="IO">
+            <span>IO</span>
+        </div>
+        <div class="strip-item">
+            <img src="https://static.arasaac.org/pictograms/2782/2782_500.png" alt="VEDO">
+            <span>VEDO</span>
+        </div>
+        <div id="dynamicSentence" style="display:flex; gap:8px;"></div>
+        
+        <div class="controls">
+            <button class="btn btn-speak" onclick="readSentence()">🔊 Leggi</button>
+            <button class="btn btn-reset" onclick="resetApp()">🔄 Reset</button>
+        </div>
+    </div>
+
+    <h1>Scegli cosa vedi:</h1>
+    
+    <div class="grid-container" id="grid">
+        </div>
+
+    <script>
+        // --- CONFIGURAZIONE DATI AGGIORNATI ---
+        
+        // SOGGETTI (Aggiornati)
+        const SUBJECTS = [
+            // Oggetti vari
+            { label: "DELLE BANDIERINE", id: 5919, logic: 'generic', type: 'type-object' },
+            { label: "UNA MONGOLFIERA", id: 2407, logic: 'generic', type: 'type-object' }, 
+            { label: "UNA PENTOLA", id: 3231, logic: 'generic', type: 'type-object' },
+            { label: "UN TOPOLINO", id: 2546, logic: 'EXP_TOPO', type: 'type-subject' },
+            { label: "UNA FINESTRA", id: 2611, logic: 'generic', type: 'type-object' },
+            { label: "UN CACTUS", id: 3070, logic: 'generic', type: 'type-object' },
+            { label: "UNA CARAFFA", id: 2435, logic: 'generic', type: 'type-object' }, 
+            { label: "UNA GRATTUGIA", id: 9089, logic: 'generic', type: 'type-object' },
+            { label: "DEL PEPE", id: 25331, logic: 'generic', type: 'type-object' },
+            { label: "UNA MOKA", id: 2297, logic: 'generic', type: 'type-object' }, 
+            { label: "UN FORNELLO", id: 9175, logic: 'generic', type: 'type-object' },
+            { label: "DEL SAPONE", id: 2964, logic: 'generic', type: 'type-object' },
+            { label: "UNA PAPERELLA", id: 28577, logic: 'EXP_PAPERA', type: 'type-subject' }, 
+            { label: "DEI PIATTI", id: 2532, logic: 'generic', type: 'type-object' },
+            { label: "UN TAGLIERE", id: 9090, logic: 'generic', type: 'type-object' }, 
+            { label: "UNA FORBICE", id: 2591, logic: 'generic', type: 'type-object' }, 
+            { label: "UN COLTELLO", id: 3237, logic: 'generic', type: 'type-object' },
+            { label: "UN MATTARELLO", id: 8211, logic: 'generic', type: 'type-object' }, 
+            { label: "UN TOSTAPANE", id: 2598, logic: 'generic', type: 'type-object' },
+            { label: "DEL PANE", id: 2494, logic: 'EXP_PANE', type: 'type-object' },
+            { label: "UN GUANTO", id: 4933, logic: 'generic', type: 'type-object' }, 
+            { label: "UNO STRACCIO", id: 7098, logic: 'generic', type: 'type-object' }, 
+            { label: "DELLE CARAMELLE", id: 22182, logic: 'generic', type: 'type-object' },
+            { label: "DELLA MARMELLATA", id: 2470, logic: 'generic', type: 'type-object' }
+        ];
+
+        // ESPANSIONE GENERICA
+        const EXPANSION_GENERIC = [
+            // Colori
+            { label: "ROSSO", id: 2808, type: 'type-desc' },
+            { label: "GIALLO", id: 2648, type: 'type-desc' },
+            { label: "BLU", id: 3355, type: 'type-desc' },
+            { label: "VERDE", id: 4886, type: 'type-desc' },
+            { label: "ARANCIONE", id: 2888, type: 'type-desc' },
+            { label: "VIOLA", id: 2907, type: 'type-desc' },
+            { label: "ROSA", id: 2807, type: 'type-desc' },
+            { label: "MARRONE", id: 2923, type: 'type-desc' },
+            { label: "NERO", id: 2886, type: 'type-desc' },
+            { label: "BIANCO", id: 2662, type: 'type-desc' },
+            { label: "GRIGIO", id: 3340, type: 'type-desc' },
+            // Numeri
+            { label: "UNO", id: 2627, type: 'type-desc' },
+            { label: "DUE", id: 4890, type: 'type-desc' },
+            { label: "TRE", id: 4891, type: 'type-desc' },
+            { label: "QUATTRO", id: 4892, type: 'type-desc' },
+            { label: "TANTI", id: 25492, type: 'type-desc' }
+        ];
+
+        // LISTE DI ESPANSIONE SPECIFICHE
+        const EXPANSIONS_DATA = {
+            'EXP_TOPO': [
+                { label: "SULL'ALTALENA", id: 6455, type: 'type-verb' },
+                { label: "CHE PESCA", id: 6592, type: 'type-verb' },
+                { label: "SULLA MONGOLFIERA", id: 2407, type: 'type-verb' },
+                { label: "CON I PALLONCINI", id: 2408, type: 'type-verb' },
+                { label: "SULLA SCALA", id: 8226, type: 'type-verb' },
+                { label: "DENTRO I POP CORN", id: 5534, type: 'type-verb' },
+                { label: "NELLA TAZZINA", id: 2582, type: 'type-verb' },
+                { label: "IN BICI", id: 2277, type: 'type-verb' },
+                { label: "CON IL GELATO", id: 2420, type: 'type-verb' },
+                { label: "CON IL PASSEGGINO", id: 6281, type: 'type-verb' }
+            ],
+            'EXP_PANE': [
+                { label: "NEL FORNO", id: 2426, type: 'type-desc' },
+                { label: "IN FRIGO", id: 3272, type: 'type-desc' },
+                { label: "NEL SACCHETTO", id: 23849, type: 'type-desc' },
+                { label: "NEL BICCHIERE", id: 2610, type: 'type-desc' }
+            ],
+            'EXP_PAPERA': [
+                { label: "NEL LAVANDINO", id: 2399, type: 'type-desc' },
+                { label: "NELLA LAVATRICE", id: 2442, type: 'type-desc' },
+                { label: "NELLA VASCA", id: 2272, type: 'type-desc' },
+                { label: "SUL DIVANO", id: 2571, type: 'type-desc' }
+            ]
+        };
+
+        // --- GESTIONE STATO ---
+        const gridEl = document.getElementById('grid');
+        const sentenceEl = document.getElementById('dynamicSentence');
+        let currentSentence = [];
+
+        // Inizializzazione
+        renderGrid(SUBJECTS);
+
+        // Funzione per generare le Card
+        function renderGrid(items, isSubMenu = false) {
+            gridEl.innerHTML = ''; // Pulisce la griglia
+
+            // Se siamo in un sottomenu, aggiungi tasto INDIETRO
+            if (isSubMenu) {
+                const backBtn = document.createElement('div');
+                backBtn.className = 'card type-nav';
+                backBtn.onclick = () => {
+                    speakText("Indietro");
+                    renderGrid(SUBJECTS);
+                };
+                backBtn.innerHTML = `
+                    <img src="https://static.arasaac.org/pictograms/9203/9203_500.png" alt="Indietro">
+                    <div class="label">INDIETRO</div>
+                `;
+                gridEl.appendChild(backBtn);
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `card ${item.type}`;
+                card.onclick = () => handleItemClick(item, isSubMenu);
+                
+                card.innerHTML = `
+                    <img src="https://static.arasaac.org/pictograms/${item.id}/${item.id}_500.png" alt="${item.label}">
+                    <div class="label">${item.label}</div>
+                `;
+                gridEl.appendChild(card);
+            });
+        }
+
+        // Gestione Click
+        function handleItemClick(item, isSubMenu) {
+            // 1. Voce
+            speakText(item.label);
+
+            // 2. Aggiungi alla frase
+            addToStrip(item);
+
+            // 3. Navigazione Logic
+            if (!isSubMenu) {
+                let nextItems = [];
+                
+                if (item.logic === 'generic') {
+                    nextItems = EXPANSION_GENERIC;
+                } else if (EXPANSIONS_DATA[item.logic]) {
+                    nextItems = EXPANSIONS_DATA[item.logic];
+                }
+
+                if (nextItems.length > 0) {
+                    setTimeout(() => renderGrid(nextItems, true), 400); 
+                }
+            }
+        }
+
+        // Aggiungi elemento alla striscia visiva
+        function addToStrip(item) {
+            const div = document.createElement('div');
+            div.className = 'strip-item';
+            div.innerHTML = `
+                <img src="https://static.arasaac.org/pictograms/${item.id}/${item.id}_500.png">
+                <span>${item.label}</span>
+            `;
+            sentenceEl.appendChild(div);
+            currentSentence.push(item.label);
+            
+            // Auto-scroll verso destra se la frase è lunga
+            const strip = document.getElementById('sentenceStrip');
+            strip.scrollLeft = strip.scrollWidth;
+        }
+
+        // --- SINTESI VOCALE (TTS) ---
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'it-IT';
+                utterance.rate = 0.95; 
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function readSentence() {
+            const textToRead = "Io vedo " + currentSentence.join(" e ");
+            speakText(textToRead);
+        }
+
+        function resetApp() {
+            sentenceEl.innerHTML = '';
+            currentSentence = [];
+            speakText("Cancella");
+            renderGrid(SUBJECTS);
+        }
+
+    </script>
+</body>
+</html>
