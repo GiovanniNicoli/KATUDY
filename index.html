@@ -3,371 +3,499 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAA Cucina Topolini - Drill Down</title>
+    <title>Katudi CAA - Composizione Frasi</title>
     <style>
         :root {
-            /* Palette Azzurro/Grigio */
-            --primary-color: #3498db;       /* Azzurro */
-            --primary-dark: #2980b9;        /* Azzurro scuro */
-            --bg-color: #ecf0f1;            /* Grigio chiarissimo per lo sfondo pagina */
-            --text-color: #2c3e50;          /* Grigio scuro per i testi */
-            --card-bg: #ffffff;             /* Bianco per le card */
-            --border-radius: 12px;
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --hover: #e0f7fa;
         }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: Arial, sans-serif;
             margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .sentence-bar {
+            background: white;
+            min-height: 120px;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
             padding: 15px;
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            gap: 15px;
             align-items: center;
-            min-height: 100vh;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
-
-        h1 { 
-            color: var(--text-color); 
-            font-size: 1.1rem; 
-            margin-bottom: 10px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
         }
-
-        /* STRISCIA DELLA FRASE */
-        .sentence-strip {
+        .controls-right {
+            margin-left: auto;
+        }
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
             display: flex;
             align-items: center;
-            gap: 8px;
-            min-height: 90px; /* Ridotta altezza */
-            width: 98%;
-            max-width: 900px;
-            background-color: white;
-            border: 2px solid #bdc3c7; /* Grigio bordo */
-            border-radius: var(--border-radius);
-            margin-bottom: 15px;
-            padding: 8px 12px;
-            overflow-x: auto;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            gap: 10px;
+            transition: opacity 0.2s;
         }
-
-        .strip-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
-            padding: 4px;
-            min-width: 65px; /* Più compatto */
-            animation: popIn 0.3s ease-out;
+        button:hover {
+            opacity: 0.9;
         }
+        .btn-back { background-color: #f39c12; color: white; }
+        .btn-and { background-color: #27ae60; color: white; }
+        .btn-clear { background-color: #e74c3c; color: white; }
         
-        .strip-item img { width: 45px; height: 45px; object-fit: contain; }
-        .strip-item span { font-size: 10px; font-weight: bold; text-transform: uppercase; margin-top: 2px; text-align: center; color: #555;}
-
-        /* GRIGLIA PRINCIPALE */
         .grid-container {
             display: grid;
-            /* Le celle ora sono più piccole (min 120px invece di 160px) */
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 12px; /* Spazio ridotto tra le celle */
-            width: 98%;
-            max-width: 900px;
-            padding-bottom: 40px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            min-height: 400px;
+            align-content: start;
         }
-
-        /* CARD (CELLE) - Stile Azzurro/Grigio Clean */
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid #e0e0e0; /* Bordo sottile grigio */
-            border-radius: var(--border-radius);
-            padding: 8px;
+        .symbol-card {
+            background: var(--card-bg);
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start; /* Allinea in alto */
-            height: 145px; /* Altezza fissa ridotta */
+            justify-content: space-between;
             cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            position: relative;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
-            border-color: var(--primary-color);
-        }
-
-        .card:active { transform: scale(0.96); }
-
-        .card img {
-            width: 85px; /* Immagine più piccola */
-            height: 85px;
-            object-fit: contain;
-            margin-bottom: 5px;
-        }
-
-        .card .label {
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 12px; /* Font leggermente ridotto */
+            transition: transform 0.1s, border-color 0.1s;
             text-align: center;
-            color: #444;
-            line-height: 1.1;
-            width: 100%;
+            min-height: 140px;
+        }
+        .symbol-card:hover {
+            transform: scale(1.05);
+            border-color: var(--secondary);
+            background-color: var(--hover);
+        }
+        .symbol-card img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        
+        .symbol-card.combined-symbol {
+            grid-column: span 2;
+            min-height: 160px;
+        }
+        .combined-images-container {
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 35px; /* Spazio fisso per il testo */
+            gap: 10px;
+            margin-bottom: 10px;
+            width: 100%;
         }
-
-        /* Logic CAA (Solo bordo inferiore colorato, sfondo pulito) */
-        .type-subject { border-bottom: 4px solid #F1C40F; } /* Giallo */
-        .type-verb { border-bottom: 4px solid #2ECC71; }    /* Verde */
-        .type-object { border-bottom: 4px solid #E67E22; }  /* Arancione */
-        .type-desc { border-bottom: 4px solid #3498DB; }    /* Blu */
-        .type-nav { border-bottom: 4px solid #E74C3C; background-color: #fff5f5; }     /* Rosso */
-
-        /* Pulsanti Azione */
-        .controls {
-            display: flex;
-            gap: 8px;
-            margin-left: auto;
+        .combined-images-container img {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 0;
         }
-        
-        button.btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
+        .combined-connector {
+            font-size: 24px;
             font-weight: bold;
-            cursor: pointer;
-            font-size: 13px;
-            text-transform: uppercase;
-            transition: opacity 0.2s;
+            color: #e74c3c;
         }
-        button.btn:hover { opacity: 0.9; }
 
-        .btn-speak { background-color: var(--primary-color); color: white; }
-        .btn-reset { background-color: #95a5a6; color: white; } /* Grigio per il reset */
-
-        @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+        .symbol-label {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .folder-indicator {
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-style: italic;
+            color: #7f8c8d;
+            padding: 20px;
         }
     </style>
 </head>
 <body>
 
-    <div class="sentence-strip" id="sentenceStrip">
-        <div class="strip-item">
-            <img src="https://static.arasaac.org/pictograms/2617/2617_500.png" alt="IO">
-            <span>IO</span>
-        </div>
-        <div class="strip-item">
-            <img src="https://static.arasaac.org/pictograms/2782/2782_500.png" alt="VEDO">
-            <span>VEDO</span>
-        </div>
-        <div id="dynamicSentence" style="display:flex; gap:8px;"></div>
-        
-        <div class="controls">
-            <button class="btn btn-speak" onclick="readSentence()">🔊 Leggi</button>
-            <button class="btn btn-reset" onclick="resetApp()">🔄 Reset</button>
+<div class="container">
+    <div class="sentence-bar" id="sentence-bar"></div>
+
+    <div class="controls">
+        <button class="btn-back" id="btn-back" onclick="goBack()" style="display: none;">⬅ Indietro</button>
+        <button class="btn-and" onclick="addConjunction()">+ E</button>
+        <div class="controls-right">
+            <button class="btn-clear" onclick="clearSentence()">✖ Cancella Frase</button>
         </div>
     </div>
 
-    <h1>Scegli cosa vedi:</h1>
+    <div class="grid-container" id="selection-grid"></div>
+</div>
+
+<script>
+    // --- DATI BAGNO ---
+    const listaColori = [
+        { label: "rosa", search: "rosa" }, { label: "bianco", search: "bianco" },
+        { label: "rosso", search: "rosso" }, { label: "giallo", search: "giallo" },
+        { label: "blu", search: "blu" }, { label: "verde", search: "verde" },
+        { label: "viola", search: "viola" }, { label: "grigio", search: "grigio" }
+    ];
+    const listaNumeri = [
+        { label: "uno", search: "uno" }, { label: "due", search: "due" },
+        { label: "tre", search: "tre" }, { label: "tanti", search: "tanti" }
+    ];
     
-    <div class="grid-container" id="grid">
-        </div>
+    const locationBase = [
+        { label: "sopra il sasso", type: "combined", combines: ["sopra", "pietra"] },
+        { label: "sopra il fiore", type: "combined", combines: ["sopra", "fiore"] },
+        { label: "sotto il sasso", type: "combined", combines: ["sotto", "pietra"] },
+        { label: "sotto il fiore", type: "combined", combines: ["sotto", "fiore"] },
+        { label: "sull'erba", search: "erba" },
+        { label: "nel fiume", search: "fiume" },
+        { label: "sopra la vasca", type: "combined", combines: ["sopra", "vasca da bagno"] },
+        { label: "sulla tenda", search: "tenda" },
+        { label: "nel lavandino", type: "combined", combines: ["dentro", "lavandino"] },
+        { label: "dentro la vasca", type: "combined", combines: ["dentro", "vasca da bagno"] }
+    ];
 
-    <script>
-        // --- CONFIGURAZIONE DATI AGGIORNATI ---
+    const animali = [
+        { label: "un polipo", search: "polpo", l2: locationBase },
+        { label: "un crostaceo", search: "granchio", l2: locationBase },
+        { label: "un pesce", search: "pesce", l2: locationBase },
+        { label: "una medusa", search: "medusa", l2: locationBase },
+        { label: "una conchiglia", search: "conchiglia", l2: [...locationBase, ...listaColori] },
+        { label: "una balena", search: "balena", l2: locationBase },
+        { label: "una stella marina", search: "stella marina", l2: locationBase },
+        { label: "una manta", search: "manta", l2: locationBase },
+        { label: "un pesce spada", search: "pesce spada", l2: locationBase },
+        { label: "un topolino", search: "topo", l2: [
+            { label: "con l'ombrello", search: "ombrello" }, 
+            { label: "che fa le bolle", search: "bolle" },
+            { label: "che caccia la libellula", type: "combined", combines: ["cacciare", "libellula"] }, 
+            { label: "che legge un libro", search: "leggere" },
+            { label: "con il salvagente", search: "salvagente" }
+        ]},
+        { label: "una libellula", search: "libellula", l2: [
+            ...locationBase, ...listaColori, 
+            { label: "vicino alla rana", type: "combined", combines: ["vicino", "rana"] }, 
+            { label: "vicino al fiume", type: "combined", combines: ["vicino", "fiume"] }
+        ]},
+        { label: "una rana", search: "rana", l2: [
+            ...locationBase, 
+            { label: "vicino al sapone", type: "combined", combines: ["vicino", "sapone liquido"] }
+        ]},
+        { label: "dei pesci", search: "pesci", l2: [...locationBase, ...listaColori] },
+        { label: "una coccinella", search: "coccinella", l2: locationBase },
+        { label: "un uccellino", search: "uccello", l2: [...locationBase, ...listaNumeri] },
+        { label: "una tartaruga", search: "tartaruga", l2: locationBase },
+        { label: "una lumaca", search: "lumaca", l2: locationBase },
+        { label: "una farfalla", search: "farfalla", l2: locationBase },
+        { label: "un lombrico", search: "lombrico", l2: locationBase }
+    ];
+
+    const bagnoL1 = [
+        { label: "Animali", search: "animali", l2: animali, isAnimalCategory: true },
+        { label: "dei fiori", search: "fiori", l2: [...listaNumeri, ...listaColori] },
+        { label: "una finestra", search: "finestra", l2: [{ label: "luci accese", search: "acceso" }, { label: "luci spente", search: "spento" }] },
+        { label: "una doccia", search: "doccia" },
+        { label: "degli stivali", search: "stivali", l2: listaColori },
+        { label: "del sapone per le mani", search: "sapone liquido" },
+        { label: "delle piante", search: "pianta", l2: listaColori },
+        { label: "del fumo", search: "fumo" },
+        { label: "una barchetta a vela", search: "barca a vela", l2: listaColori },
+        { label: "del sapone spray", search: "spray" },
+        { label: "un armadietto", search: "armadietto", l2: listaColori },
+        { label: "dello sciroppo", search: "sciroppo" },
+        { label: "delle medicine", search: "medicine" },
+        { label: "un phon", search: "asciugacapelli" },
+        { label: "un rossetto", search: "rossetto" },
+        { label: "un profumo", search: "profumo" },
+        { label: "un guanto per lavarsi", search: "spugna" },
+        { label: "uno sgabello", search: "sgabello" },
+        { label: "una nuvola", search: "nuvola" },
+        { label: "un aquilone", search: "aquilone" },
+        { label: "un pettine", search: "pettine" },
+        { label: "una spazzola", search: "spazzola" },
+        { label: "uno spazzolino", search: "spazzolino" },
+        { label: "un dentifricio", search: "dentifricio" },
+        { label: "un fungo", search: "fungo" },
+        { label: "un asciugamano", search: "asciugamano" }
+    ];
+
+    // --- DATI CUCINA (ID diretti Arasaac) ---
+    const expGenericCucina = [
+        { label: "ROSSO", picId: 2808 }, { label: "GIALLO", picId: 2648 }, { label: "BLU", picId: 3355 },
+        { label: "VERDE", picId: 4886 }, { label: "ARANCIONE", picId: 2888 }, { label: "VIOLA", picId: 2907 },
+        { label: "ROSA", picId: 2807 }, { label: "MARRONE", picId: 2923 }, { label: "NERO", picId: 2886 },
+        { label: "BIANCO", picId: 2662 }, { label: "GRIGIO", picId: 3340 },
+        { label: "UNO", picId: 2627 }, { label: "DUE", picId: 4890 }, { label: "TRE", picId: 4891 },
+        { label: "QUATTRO", picId: 4892 }, { label: "TANTI", picId: 25492 }
+    ];
+
+    const expTopo = [
+        { label: "SULL'ALTALENA", picId: 6455 }, { label: "CHE PESCA", picId: 6592 },
+        { label: "SULLA MONGOLFIERA", picId: 2407 }, { label: "CON I PALLONCINI", picId: 2408 },
+        { label: "SULLA SCALA", picId: 8226 }, { label: "DENTRO I POP CORN", picId: 5534 },
+        { label: "NELLA TAZZINA", picId: 2582 }, { label: "IN BICI", picId: 2277 },
+        { label: "CON IL GELATO", picId: 2420 }, { label: "CON IL PASSEGGINO", picId: 6281 }
+    ];
+
+    const expPane = [
+        { label: "NEL FORNO", picId: 2426 }, { label: "IN FRIGO", picId: 3272 },
+        { label: "NEL SACCHETTO", picId: 23849 }, { label: "NEL BICCHIERE", picId: 2610 }
+    ];
+
+    const expPapera = [
+        { label: "NEL LAVANDINO", picId: 2399 }, { label: "NELLA LAVATRICE", picId: 2442 },
+        { label: "NELLA VASCA", picId: 2272 }, { label: "SUL DIVANO", picId: 2571 }
+    ];
+
+    const cucinaL1 = [
+        { label: "DELLE BANDIERINE", picId: 5919, l2: expGenericCucina },
+        { label: "UNA MONGOLFIERA", picId: 2407, l2: expGenericCucina }, 
+        { label: "UNA PENTOLA", picId: 3231, l2: expGenericCucina },
+        { label: "UN TOPOLINO", picId: 2546, l2: expTopo },
+        { label: "UNA FINESTRA", picId: 2611, l2: expGenericCucina },
+        { label: "UN CACTUS", picId: 3070, l2: expGenericCucina },
+        { label: "UNA CARAFFA", picId: 2435, l2: expGenericCucina }, 
+        { label: "UNA GRATTUGIA", picId: 9089, l2: expGenericCucina },
+        { label: "DEL PEPE", picId: 25331, l2: expGenericCucina },
+        { label: "UNA MOKA", picId: 2297, l2: expGenericCucina }, 
+        { label: "UN FORNELLO", picId: 9175, l2: expGenericCucina },
+        { label: "DEL SAPONE", picId: 2964, l2: expGenericCucina },
+        { label: "UNA PAPERELLA", picId: 28577, l2: expPapera }, 
+        { label: "DEI PIATTI", picId: 2532, l2: expGenericCucina },
+        { label: "UN TAGLIERE", picId: 9090, l2: expGenericCucina }, 
+        { label: "UNA FORBICE", picId: 2591, l2: expGenericCucina }, 
+        { label: "UN COLTELLO", picId: 3237, l2: expGenericCucina },
+        { label: "UN MATTARELLO", picId: 8211, l2: expGenericCucina }, 
+        { label: "UN TOSTAPANE", picId: 2598, l2: expGenericCucina },
+        { label: "DEL PANE", picId: 2494, l2: expPane },
+        { label: "UN GUANTO", picId: 4933, l2: expGenericCucina }, 
+        { label: "UNO STRACCIO", picId: 7098, l2: expGenericCucina }, 
+        { label: "DELLE CARAMELLE", picId: 22182, l2: expGenericCucina },
+        { label: "DELLA MARMELLATA", picId: 2470, l2: expGenericCucina }
+    ];
+
+    // --- NAVIGAZIONE PRINCIPALE ---
+    const rootItems = [
+        { label: "In cucina io vedo...", search: "cucina", action: "navigate", target: cucinaL1 },
+        { label: "In bagno io vedo...", search: "bagno", action: "navigate", target: bagnoL1 }
+    ];
+
+    const imageCache = {};
+    let navHistory = []; 
+    let currentItems = rootItems;
+    let sentence = []; 
+
+    const grid = document.getElementById('selection-grid');
+    const sentenceBar = document.getElementById('sentence-bar');
+    const btnBack = document.getElementById('btn-back');
+
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'it-IT';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    async function renderGrid() {
+        grid.innerHTML = '<div class="loading">Caricamento simboli...</div>';
+        btnBack.style.display = navHistory.length > 0 ? 'block' : 'none';
+
+        if (currentItems.length > 0) {
+            grid.innerHTML = '';
+            for (let item of currentItems) {
+                const card = await createSymbolCard(item);
+                grid.appendChild(card);
+            }
+        } else {
+            grid.innerHTML = '<div class="loading">Nessun elemento in questa categoria.</div>';
+        }
+    }
+
+    async function getArasaacImage(searchWord) {
+        if (imageCache[searchWord]) return imageCache[searchWord];
+        try {
+            const response = await fetch(`https://api.arasaac.org/api/pictograms/it/search/${encodeURIComponent(searchWord)}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data && data.length > 0) {
+                    let picId = data[0]._id;
+                    if ((searchWord.toLowerCase() === 'sopra' || searchWord.toLowerCase() === 'sotto') && data.length > 1) {
+                        picId = data[1]._id;
+                    }
+                    const url = `https://static.arasaac.org/pictograms/${picId}/${picId}_300.png`;
+                    imageCache[searchWord] = url;
+                    return url;
+                }
+            }
+        } catch (e) { console.error("Errore API:", e); }
         
-        // SOGGETTI (Aggiornati)
-        const SUBJECTS = [
-            // Oggetti vari
-            { label: "DELLE BANDIERINE", id: 5919, logic: 'generic', type: 'type-object' },
-            { label: "UNA MONGOLFIERA", id: 2407, logic: 'generic', type: 'type-object' }, 
-            { label: "UNA PENTOLA", id: 3231, logic: 'generic', type: 'type-object' },
-            { label: "UN TOPOLINO", id: 2546, logic: 'EXP_TOPO', type: 'type-subject' },
-            { label: "UNA FINESTRA", id: 2611, logic: 'generic', type: 'type-object' },
-            { label: "UN CACTUS", id: 3070, logic: 'generic', type: 'type-object' },
-            { label: "UNA CARAFFA", id: 2435, logic: 'generic', type: 'type-object' }, 
-            { label: "UNA GRATTUGIA", id: 9089, logic: 'generic', type: 'type-object' },
-            { label: "DEL PEPE", id: 25331, logic: 'generic', type: 'type-object' },
-            { label: "UNA MOKA", id: 2297, logic: 'generic', type: 'type-object' }, 
-            { label: "UN FORNELLO", id: 9175, logic: 'generic', type: 'type-object' },
-            { label: "DEL SAPONE", id: 2964, logic: 'generic', type: 'type-object' },
-            { label: "UNA PAPERELLA", id: 28577, logic: 'EXP_PAPERA', type: 'type-subject' }, 
-            { label: "DEI PIATTI", id: 2532, logic: 'generic', type: 'type-object' },
-            { label: "UN TAGLIERE", id: 9090, logic: 'generic', type: 'type-object' }, 
-            { label: "UNA FORBICE", id: 2591, logic: 'generic', type: 'type-object' }, 
-            { label: "UN COLTELLO", id: 3237, logic: 'generic', type: 'type-object' },
-            { label: "UN MATTARELLO", id: 8211, logic: 'generic', type: 'type-object' }, 
-            { label: "UN TOSTAPANE", id: 2598, logic: 'generic', type: 'type-object' },
-            { label: "DEL PANE", id: 2494, logic: 'EXP_PANE', type: 'type-object' },
-            { label: "UN GUANTO", id: 4933, logic: 'generic', type: 'type-object' }, 
-            { label: "UNO STRACCIO", id: 7098, logic: 'generic', type: 'type-object' }, 
-            { label: "DELLE CARAMELLE", id: 22182, logic: 'generic', type: 'type-object' },
-            { label: "DELLA MARMELLATA", id: 2470, logic: 'generic', type: 'type-object' }
-        ];
+        return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23ecf0f1"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="24">?</text></svg>';
+    }
 
-        // ESPANSIONE GENERICA
-        const EXPANSION_GENERIC = [
-            // Colori
-            { label: "ROSSO", id: 2808, type: 'type-desc' },
-            { label: "GIALLO", id: 2648, type: 'type-desc' },
-            { label: "BLU", id: 3355, type: 'type-desc' },
-            { label: "VERDE", id: 4886, type: 'type-desc' },
-            { label: "ARANCIONE", id: 2888, type: 'type-desc' },
-            { label: "VIOLA", id: 2907, type: 'type-desc' },
-            { label: "ROSA", id: 2807, type: 'type-desc' },
-            { label: "MARRONE", id: 2923, type: 'type-desc' },
-            { label: "NERO", id: 2886, type: 'type-desc' },
-            { label: "BIANCO", id: 2662, type: 'type-desc' },
-            { label: "GRIGIO", id: 3340, type: 'type-desc' },
-            // Numeri
-            { label: "UNO", id: 2627, type: 'type-desc' },
-            { label: "DUE", id: 4890, type: 'type-desc' },
-            { label: "TRE", id: 4891, type: 'type-desc' },
-            { label: "QUATTRO", id: 4892, type: 'type-desc' },
-            { label: "TANTI", id: 25492, type: 'type-desc' }
-        ];
-
-        // LISTE DI ESPANSIONE SPECIFICHE
-        const EXPANSIONS_DATA = {
-            'EXP_TOPO': [
-                { label: "SULL'ALTALENA", id: 6455, type: 'type-verb' },
-                { label: "CHE PESCA", id: 6592, type: 'type-verb' },
-                { label: "SULLA MONGOLFIERA", id: 2407, type: 'type-verb' },
-                { label: "CON I PALLONCINI", id: 2408, type: 'type-verb' },
-                { label: "SULLA SCALA", id: 8226, type: 'type-verb' },
-                { label: "DENTRO I POP CORN", id: 5534, type: 'type-verb' },
-                { label: "NELLA TAZZINA", id: 2582, type: 'type-verb' },
-                { label: "IN BICI", id: 2277, type: 'type-verb' },
-                { label: "CON IL GELATO", id: 2420, type: 'type-verb' },
-                { label: "CON IL PASSEGGINO", id: 6281, type: 'type-verb' }
-            ],
-            'EXP_PANE': [
-                { label: "NEL FORNO", id: 2426, type: 'type-desc' },
-                { label: "IN FRIGO", id: 3272, type: 'type-desc' },
-                { label: "NEL SACCHETTO", id: 23849, type: 'type-desc' },
-                { label: "NEL BICCHIERE", id: 2610, type: 'type-desc' }
-            ],
-            'EXP_PAPERA': [
-                { label: "NEL LAVANDINO", id: 2399, type: 'type-desc' },
-                { label: "NELLA LAVATRICE", id: 2442, type: 'type-desc' },
-                { label: "NELLA VASCA", id: 2272, type: 'type-desc' },
-                { label: "SUL DIVANO", id: 2571, type: 'type-desc' }
-            ]
-        };
-
-        // --- GESTIONE STATO ---
-        const gridEl = document.getElementById('grid');
-        const sentenceEl = document.getElementById('dynamicSentence');
-        let currentSentence = [];
-
-        // Inizializzazione
-        renderGrid(SUBJECTS);
-
-        // Funzione per generare le Card
-        function renderGrid(items, isSubMenu = false) {
-            gridEl.innerHTML = ''; // Pulisce la griglia
-
-            // Se siamo in un sottomenu, aggiungi tasto INDIETRO
-            if (isSubMenu) {
-                const backBtn = document.createElement('div');
-                backBtn.className = 'card type-nav';
-                backBtn.onclick = () => {
-                    speakText("Indietro");
-                    renderGrid(SUBJECTS);
-                };
-                backBtn.innerHTML = `
-                    <img src="https://static.arasaac.org/pictograms/9203/9203_500.png" alt="Indietro">
-                    <div class="label">INDIETRO</div>
-                `;
-                gridEl.appendChild(backBtn);
-            }
-
-            items.forEach(item => {
-                const card = document.createElement('div');
-                card.className = `card ${item.type}`;
-                card.onclick = () => handleItemClick(item, isSubMenu);
-                
-                card.innerHTML = `
-                    <img src="https://static.arasaac.org/pictograms/${item.id}/${item.id}_500.png" alt="${item.label}">
-                    <div class="label">${item.label}</div>
-                `;
-                gridEl.appendChild(card);
-            });
-        }
-
-        // Gestione Click
-        function handleItemClick(item, isSubMenu) {
-            // 1. Voce
-            speakText(item.label);
-
-            // 2. Aggiungi alla frase
-            addToStrip(item);
-
-            // 3. Navigazione Logic
-            if (!isSubMenu) {
-                let nextItems = [];
-                
-                if (item.logic === 'generic') {
-                    nextItems = EXPANSION_GENERIC;
-                } else if (EXPANSIONS_DATA[item.logic]) {
-                    nextItems = EXPANSIONS_DATA[item.logic];
-                }
-
-                if (nextItems.length > 0) {
-                    setTimeout(() => renderGrid(nextItems, true), 400); 
-                }
-            }
-        }
-
-        // Aggiungi elemento alla striscia visiva
-        function addToStrip(item) {
-            const div = document.createElement('div');
-            div.className = 'strip-item';
-            div.innerHTML = `
-                <img src="https://static.arasaac.org/pictograms/${item.id}/${item.id}_500.png">
-                <span>${item.label}</span>
-            `;
-            sentenceEl.appendChild(div);
-            currentSentence.push(item.label);
+    async function createSymbolCard(item) {
+        const card = document.createElement('div');
+        card.className = 'symbol-card';
+        
+        if (item.type === "combined" && item.combines) {
+            card.classList.add('combined-symbol');
+            const imgUrl1 = await getArasaacImage(item.combines[0]);
+            const imgUrl2 = await getArasaacImage(item.combines[1]);
             
-            // Auto-scroll verso destra se la frase è lunga
-            const strip = document.getElementById('sentenceStrip');
-            strip.scrollLeft = strip.scrollWidth;
+            card.innerHTML = `
+                <div class="combined-images-container">
+                    <img src="${imgUrl1}" alt="${item.combines[0]}">
+                    <span class="combined-connector">+</span>
+                    <img src="${imgUrl2}" alt="${item.combines[1]}">
+                </div>
+                <div class="symbol-label">${item.label}</div>
+            `;
+            card.setAttribute('data-img-1', imgUrl1);
+            card.setAttribute('data-img-2', imgUrl2);
+        } else {
+            // Gestione mista: se c'è un ID fisso lo usa, altrimenti fa la ricerca semantica
+            let imgUrl;
+            if (item.picId) {
+                imgUrl = `https://static.arasaac.org/pictograms/${item.picId}/${item.picId}_300.png`;
+            } else {
+                imgUrl = await getArasaacImage(item.search);
+            }
+            
+            let folderMarkup = '';
+            if (item.l2 && item.l2.length > 0 || item.action === "navigate") {
+                folderMarkup = '<div class="folder-indicator">▼ Categoria</div>';
+            } else if (item.action === "link") {
+                folderMarkup = '<div class="folder-indicator">↗ Apri Link</div>';
+            }
+
+            card.innerHTML = `
+                <img src="${imgUrl}" alt="${item.search || item.label}" class="standard-img">
+                <div class="symbol-label">${item.label}</div>
+                ${folderMarkup}
+            `;
+            card.setAttribute('data-img-standard', imgUrl);
         }
 
-        // --- SINTESI VOCALE (TTS) ---
-        function speakText(text) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); 
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'it-IT';
-                utterance.rate = 0.95; 
-                window.speechSynthesis.speak(utterance);
+        card.onclick = () => handleItemClick(item, card);
+        return card;
+    }
+
+    function handleItemClick(item, cardElement) {
+        if (!item.isAnimalCategory) {
+            speakText(item.label);
+        }
+
+        if (!item.isAnimalCategory) {
+            if (item.type === "combined") {
+                const img1 = cardElement.getAttribute('data-img-1');
+                const img2 = cardElement.getAttribute('data-img-2');
+                addToSentence(item.label, { type: 'combined', img1, img2 });
+            } else {
+                const imgStandard = cardElement.getAttribute('data-img-standard');
+                addToSentence(item.label, { type: 'standard', imgStandard });
             }
         }
 
-        function readSentence() {
-            const textToRead = "Io vedo " + currentSentence.join(" e ");
-            speakText(textToRead);
+        if (item.action === "link") {
+            window.location.href = item.url;
+            return;
         }
 
-        function resetApp() {
-            sentenceEl.innerHTML = '';
-            currentSentence = [];
-            speakText("Cancella");
-            renderGrid(SUBJECTS);
+        if (item.action === "navigate" || (item.l2 && item.l2.length > 0)) {
+            navHistory.push(currentItems);
+            currentItems = item.target || item.l2;
+            renderGrid();
         }
+    }
 
-    </script>
+    function addToSentence(label, imgData) {
+        sentence.push({ label, imgData });
+        updateSentenceUI();
+    }
+
+    function addConjunction() {
+        speakText("e");
+        getArasaacImage("e").then(imgUrl => {
+            addToSentence("e", { type: 'standard', imgStandard: imgUrl });
+        });
+    }
+
+    function updateSentenceUI() {
+        sentenceBar.innerHTML = '';
+        sentence.forEach(word => {
+            const wordDiv = document.createElement('div');
+            wordDiv.className = 'symbol-card';
+            wordDiv.style.width = '100px';
+            wordDiv.style.minHeight = '100px';
+            wordDiv.style.padding = '5px';
+            
+            if (word.imgData.type === 'combined') {
+                wordDiv.style.width = '150px'; 
+                wordDiv.innerHTML = `
+                    <div class="combined-images-container" style="gap: 5px; margin-bottom: 5px;">
+                        <img src="${word.imgData.img1}" style="width:40px; height:40px;">
+                        <span class="combined-connector" style="font-size: 16px;">+</span>
+                        <img src="${word.imgData.img2}" style="width:40px; height:40px;">
+                    </div>
+                    <div class="symbol-label" style="font-size:10px;">${word.label}</div>
+                `;
+            } else {
+                wordDiv.innerHTML = `
+                    <img src="${word.imgData.imgStandard}" style="width:50px; height:50px; margin-bottom:5px;">
+                    <div class="symbol-label" style="font-size:11px;">${word.label}</div>
+                `;
+            }
+            sentenceBar.appendChild(wordDiv);
+        });
+    }
+
+    function clearSentence() {
+        sentence = [];
+        updateSentenceUI();
+        navHistory = [];
+        currentItems = rootItems;
+        renderGrid();
+    }
+
+    function goBack() {
+        if (navHistory.length > 0) {
+            currentItems = navHistory.pop();
+            renderGrid();
+        }
+    }
+
+    renderGrid();
+</script>
 </body>
 </html>
